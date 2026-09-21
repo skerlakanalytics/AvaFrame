@@ -55,6 +55,8 @@ avaframe/com1DFA/*.so
 /avaframe/data/tmpStdTests/
 /wheelhouse/
 
-.Dockerfile.swp
 *.csv
 *.log
+
+# local VSC
+settings.json
