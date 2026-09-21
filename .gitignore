@@ -59,4 +59,4 @@ avaframe/com1DFA/*.so
 *.log
 
 # local VSC
-settings.json
+.vscode
