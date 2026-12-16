@@ -13,6 +13,7 @@ import subprocess
 
 #  Load modules
 import numpy as np
+import pandas as pd
 import pytest
 
 import avaframe.in2Trans.rasterUtils as IOf
@@ -3989,3 +3990,36 @@ def test_prepareVarSimDict_com8Forest(tmp_path):
     assert cfgSim["INPUT"]["resistanceScenario"] == "RES/forest.tif"
     assert inputSimFiles["entResInfo"]["bhdRemeshed"] == "No"
     assert inputSimFiles["entResInfo"]["resRemeshed"] == "No"
+
+
+def test_getMaxValues():
+    """test max values of the result fields for one time step"""
+    fields = {"ppr": np.asarray([[1.0, np.nan], [3.0, 2.0]]), "pft": np.asarray([[0.5, 0.2], [0.1, 0.0]])}
+
+    assert com1DFA.getMaxValues(fields, ["ppr", "pft", "particles"]) == [3.0, 0.5]
+    assert com1DFA.getMaxValues(fields, ["pft"], rangeValue=12.5) == [0.5, 12.5]
+    assert com1DFA.getResultsColumns(["ppr", "pft", "particles"], False) == ["maxppr", "maxpft"]
+    assert com1DFA.getResultsColumns(["ppr"], True) == ["maxppr", "rangeList"]
+
+
+def test_resultsDataFrameSameAsRowAppend():
+    """the data frame built once from the collected max values equals the former row-by-row append"""
+    resTypes = ["ppr", "pft", "pfv"]
+    rng = np.random.default_rng(1)
+    columns = com1DFA.getResultsColumns(resTypes, True)
+
+    # former construction: one row appended per time step with .loc
+    expected = pd.DataFrame.from_dict({"timeStep": [0.0], **{c: [0.0] for c in columns}}).set_index("timeStep")
+    maxValuesPerTimeStep = {0.0: [0.0] * len(columns)}
+    for step in range(1, 50):
+        t = round(0.1 * step, 10)
+        fields = {resT: rng.random((4, 5)) for resT in resTypes}
+        maxValues = com1DFA.getMaxValues(fields, resTypes, rangeValue=float(step))
+        expected.loc[t] = maxValues
+        maxValuesPerTimeStep[t] = maxValues
+
+    resultsDF = pd.DataFrame.from_dict(maxValuesPerTimeStep, orient="index", columns=columns)
+    resultsDF.index.name = "timeStep"
+
+    pd.testing.assert_frame_equal(resultsDF, expected)
+    assert resultsDF.to_csv() == expected.to_csv()
