@@ -2453,29 +2453,8 @@ def DFAIterate(cfg, particles, fields, dem, inputSimLines, outDir, cuSimName, si
         "initialized volume": np.sum(massInitialized) / cfgGen.getfloat("rho"),
     }
 
-    # determine if stop criterion is reached or end time
-    stopCritNotReached = particles["iterate"]
-    avaTime = particles["t"]
-    stopCritPer = cfgGen.getfloat("stopCrit") * 100.0
     # update info dict with stopping info for report
-    if stopCritNotReached:
-        infoDict.update(
-            {
-                "stopInfo": {
-                    "Stop criterion": "end Time reached: %.2f" % avaTime,
-                    "Process run time [s]": "%.2f" % avaTime,
-                }
-            }
-        )
-    else:
-        infoDict.update(
-            {
-                "stopInfo": {
-                    "Stop criterion": "< %.2f percent of PKE" % stopCritPer,
-                    "Process run time [s]": "%.2f" % avaTime,
-                }
-            }
-        )
+    infoDict.update({"stopInfo": getStopInfo(particles, cfgGen)})
 
     # create range time diagram
     # export data for range-time diagram
@@ -2726,6 +2705,35 @@ def writeMBFile(infoDict, avaDir, logName):
                     massInitialized[m],
                 )
             )
+
+
+def getStopInfo(particles, cfgGen):
+    """describe why the simulation stopped, for the report
+
+    Parameters
+    ----------
+    particles : dict
+        particles dictionary at the end of the simulation; iterate is False
+        if the stop criterion was reached
+    cfgGen : configparser.SectionProxy
+        GENERAL section of the com1DFA configuration (stopCritType, stopCrit)
+
+    Returns
+    -------
+    stopInfo : dict
+        "Stop criterion" and "Process run time [s]" entries for the report
+    """
+    avaTime = particles["t"]
+    if particles["iterate"]:
+        stopCriterion = "end Time reached: %.2f" % avaTime
+    else:
+        stopCritPer = cfgGen.getfloat("stopCrit") * 100.0
+        stopCritType = cfgGen["stopCritType"]
+        if stopCritType == "massFlowing":
+            stopCriterion = "< %.2f percent of peak flowing mass" % stopCritPer
+        else:
+            stopCriterion = "< %.2f percent of PKE" % stopCritPer
+    return {"Stop criterion": stopCriterion, "Process run time [s]": "%.2f" % avaTime}
 
 
 def computeEulerTimeStep(

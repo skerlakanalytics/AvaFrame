@@ -3989,3 +3989,27 @@ def test_prepareVarSimDict_com8Forest(tmp_path):
     assert cfgSim["INPUT"]["resistanceScenario"] == "RES/forest.tif"
     assert inputSimFiles["entResInfo"]["bhdRemeshed"] == "No"
     assert inputSimFiles["entResInfo"]["resRemeshed"] == "No"
+
+
+def test_getStopInfo():
+    """test the stop criterion text for end time, kinEnergy and massFlowing"""
+    cfg = configparser.ConfigParser()
+    cfg["GENERAL"] = {"stopCritType": "kinEnergy", "stopCrit": "0.01"}
+    cfgGen = cfg["GENERAL"]
+
+    # end time reached: the simulation was still iterating
+    particles = {"iterate": True, "t": 400.0}
+    stopInfo = com1DFA.getStopInfo(particles, cfgGen)
+    assert stopInfo["Stop criterion"] == "end Time reached: 400.00"
+    assert stopInfo["Process run time [s]"] == "400.00"
+
+    # stopped by the kinetic energy criterion
+    particles = {"iterate": False, "t": 52.3}
+    stopInfo = com1DFA.getStopInfo(particles, cfgGen)
+    assert stopInfo["Stop criterion"] == "< 1.00 percent of PKE"
+    assert stopInfo["Process run time [s]"] == "52.30"
+
+    # stopped by the flowing mass criterion: the report must not mention PKE
+    cfgGen["stopCritType"] = "massFlowing"
+    stopInfo = com1DFA.getStopInfo(particles, cfgGen)
+    assert stopInfo["Stop criterion"] == "< 1.00 percent of peak flowing mass"
