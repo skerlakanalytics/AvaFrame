@@ -91,7 +91,7 @@ def transformFromASCHeader(header):
 
     Returns
     -------
-    transfrom: dict
+    transform: dict
         rasterio transform info
     """
     # rasterio requires west, north
@@ -140,7 +140,7 @@ def isEqualASCheader(headerA, headerB):
 
     Returns
     --------
-    boolean: True if header A and B are equal (disregrad the noData field)
+    boolean: True if header A and B are equal (disregard the noData field)
     """
     a = headerA
     b = headerB
@@ -160,7 +160,7 @@ def writeResultToRaster(header, resultArray, outFileName, flip=False, useCompres
     ----------
     header : class
         class with methods that give cellsize, nrows, ncols, xllcenter
-        yllcenter, nodata_value, driver, transfrom, crs
+        yllcenter, nodata_value, driver, transform, crs
     resultArray : 2D numpy array
         2D numpy array of values that shall be written to file
     outFileName : pathlib path

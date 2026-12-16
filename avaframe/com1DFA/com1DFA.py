@@ -227,7 +227,7 @@ def com1DFACoreTask(simDict, inputSimFiles, avalancheDir, outDir, cuSim):
     # load configuration object for current sim
     cfg = simDict[cuSim]["cfgSim"]
 
-    # check configuraton for consistency and plausibility
+    # check configuration for consistency and plausibility
     checkCfg.checkCfgConsistency(cfg)
 
     # fetch simHash for current sim
@@ -241,7 +241,7 @@ def com1DFACoreTask(simDict, inputSimFiles, avalancheDir, outDir, cuSim):
     # log simulation name
     log.info("Run simulation: %s" % cuSim)
 
-    # ++++++++++PERFORM com1DFA SIMULAITON++++++++++++++++
+    # ++++++++++PERFORM com1DFA SIMULATION++++++++++++++++
     (
         dem,
         reportDict,
@@ -405,7 +405,7 @@ def com1DFACore(cfg, avaDir, cuSimName, inputSimFiles, outDir, simHash=""):
 
     log.debug("Perform %s simulation" % cuSimName)
 
-    # +++++++++PERFORM SIMULAITON++++++++++++++++++++++
+    # +++++++++PERFORM SIMULATION++++++++++++++++++++++
     # for timing the sims
     startTime = time.time()
 
@@ -1063,7 +1063,7 @@ def initializeMesh(cfg, demOri, num):
     """Create rectangular mesh
 
     Reads the DEM information, computes the normal vector field and
-    boundries to the DEM. Also generates the grid for the neighbour search
+    boundaries to the DEM. Also generates the grid for the neighbour search
 
     Parameters
     ----------
@@ -1608,7 +1608,7 @@ def initializeParticles(cfg, releaseLine, dem, inputSimLines="", logName="", rel
         # partticles have the same area but may have different flow thickness which means a different mass)
         if massPerParticleDeterminationMethod == "MPPKR":
             mPartArray = rho * aPartArray * hPartArray
-        # create dictionnary to store particles properties
+        # create dictionary to store particles properties
         particles = {}
         particles["nPart"] = nPart
         particles["x"] = xPartArray
@@ -1667,14 +1667,14 @@ def initializeParticles(cfg, releaseLine, dem, inputSimLines="", logName="", rel
 
     # add a particles ID:
     # integer ranging from 0 to nPart in the initialisation.
-    # Everytime that a new particle is created, it gets a new ID that is > nID
+    # Every time that a new particle is created, it gets a new ID that is > nID
     # where nID is the number of already used IDs
     # (enable tracking of particles even if particles are added or removed)
     # unique identifier for each particle
     particles["ID"] = np.arange(particles["nPart"], dtype=np.int64)
-    # keep track of the identifier (usefull to add identifier to newparticles)
+    # keep track of the identifier (useful to add identifier to newparticles)
     particles["nID"] = particles["nPart"]
-    # keep track of parents (usefull for new particles created after splitting)
+    # keep track of parents (useful for new particles created after splitting)
     particles["parentID"] = np.arange(particles["nPart"])
 
     # initialize time
@@ -1845,7 +1845,7 @@ def initializeFields(cfg, dem, particles, releaseLine):
 
         # Cleaning up the triangles (remove unwanted bonds)
         # masking triangles exiting the release (plan small buffer to be sure to keep all inner edges)
-        # this happends on non-convex release areas
+        # this happens on non-convex release areas
         outline = sPolygon(zip(xOutline, yOutline)).buffer(cfgGen.getfloat("thresholdPointInPoly"))
         mask = [
             not outline.contains(sPolygon(zip(x[tri], y[tri]))) for tri in triangles.get_masked_triangles()
@@ -1862,13 +1862,13 @@ def initializeFields(cfg, dem, particles, releaseLine):
             # if it is a regular triangular mesh, remove all bonds longer than the triangle side size (np.nanmin(maxi))
             maxRadius = np.nanmin(maxi) * 1.1
         else:
-            # otherwise remove bonds that are longer than sqrt(5)csz (worst case senario with one particle per cell)
+            # otherwise remove bonds that are longer than sqrt(5)csz (worst case scenario with one particle per cell)
             maxRadius = dem["header"]["cellsize"] * math.sqrt(5)
         triangles.set_mask(maxi > maxRadius)
 
-        # build the bond array from the triagular mesh (put it to a format that suits us for cython)
+        # build the bond array from the triangular mesh (put it to a format that suits us for cython)
         particles = DFAfunC.initializeBondsC(particles, triangles)
-        # debugg plot
+        # debug plot
         if debugPlot:
             debPlot.plotBondsSnowSlideFinal(cfg, particles, dem)
     return particles, fields
@@ -1921,7 +1921,7 @@ def initializeSecRelease(inputSimLines, dem, relRaster, reportAreaInfo):
                 combine=False,
                 checkOverlap=False,
             )
-        # remove overlaping parts of the secondary release area with the main release areas
+        # remove overlapping parts of the secondary release area with the main release areas
         noOverlaprasterList = []
         if secondaryReleaseInfo["initializedFrom"] == "raster":
             noOverlaprasterList = [
@@ -2332,7 +2332,7 @@ def DFAIterate(cfg, particles, fields, dem, inputSimLines, outDir, cuSimName, si
         print("time step t = %f s\r" % t, end="")
 
         # create range time diagram
-        # determine avalanche front and flow characteristics in respective coodrinate system
+        # determine avalanche front and flow characteristics in respective coordinate system
         if cfg["VISUALISATION"].getboolean("createRangeTimeDiagram") and t >= dtRangeTime[0]:
             mtiInfo, dtRangeTime = dtAna.fetchRangeTimeInfo(
                 cfgRangeTime, cfg, dtRangeTime, t, demRT["header"], fields, mtiInfo
@@ -2573,7 +2573,7 @@ def setupresultsDF(resTypes, cfgRangeTime):
     Returns
     --------
     resultsDF: dataframe
-        data frame with on line for iniital time step and max and mean values of fields
+        data frame with on line for initial time step and max and mean values of fields
     """
     # TODO catch empty resTypes
     resDict = {"timeStep": [0.0]}
@@ -2668,7 +2668,7 @@ def appendFieldsParticles(fieldsList, particlesList, particles, fields, resTypes
     Fields: list
         updated list with desired result type fields dictionary
     Particles: list
-        updated list with particles dicionaries
+        updated list with particles dictionaries
     """
 
     fieldAppend = {}
@@ -2877,7 +2877,7 @@ def computeEulerTimeStep(
 
 
 def releaseSecRelArea(cfg, particles, fields, dem, zPartArray0, reportAreaInfo):
-    """Release secondary release area if trigered
+    """Release secondary release area if triggered
     Initialize particles of the trigured secondary release area and add them
     to the simulation (particles dictionary)
     """
@@ -3014,7 +3014,7 @@ def trackParticles(cfgTrackPart, dem, particlesList):
     """track particles from initial area
 
     Find all particles in an initial area. Find the same particles in
-    the other time steps (+ the children if they were splitted).
+    the other time steps (+ the children if they were split).
     Extract time series of given properties of the tracked particles
 
     Parameters
@@ -3181,7 +3181,7 @@ def exportFields(
     cfg: dict
         configurations
     timeStep: float
-        acutal time step
+        actual time step
     fields: dict
         dictionary with resTypes fields
     dem: dict
@@ -3752,7 +3752,7 @@ def runOrLoadCom1DFA(avalancheDir, cfgMain, runDFAModule=True, cfgFile="", delet
     cfgMain : configParser object
         main avaframe configuration
     runDFAModule: bool
-        True to run the DFA simulation Falso to load the results dataFrame and dem
+        True to run the DFA simulation False to load the results dataFrame and dem
     cfgFile: str or pathlib path
         path to cfgFile to read overall configuration - optional if not provided the local or default config is used
     deleteOutput: Boolean

@@ -1,4 +1,4 @@
-"""Opperations and transformations of rasters and lines"""
+"""Operations and transformations of rasters and lines"""
 
 import logging
 import math
@@ -40,7 +40,7 @@ def projectOnRaster(dem, Points, interp="bilinear", inData="rasterData", outData
     inData: str
         key in the dem dict of the 2D field to use for the interpolation.
     outData: str
-        key in the Points dict toe updat with the interpolated data.
+        key in the Points dict to update with the interpolated data.
 
     Returns
     -------
@@ -860,7 +860,7 @@ def checkProfile(avaProfile, projSplitPoint=None):
     Returns
     -------
     avaProfile: dict
-        avaProfile, fliped if needed
+        avaProfile, flipped if needed
     projSplitPoint: dict
         point dictionary
     """
@@ -897,13 +897,13 @@ def findAngleProfile(tmp, ds, dsMin):
     Parameters
     ----------
     tmp: 1D numpy array
-        index array of point in profile with slope bellow the given beta angle
-        and bellow the splitPoint
+        index array of point in profile with slope below the given beta angle
+        and below the splitPoint
     ds: 1D numpy array
-        distance between points discribed in tmp
+        distance between points described in tmp
     dsMin: float
         threshold distance [m] for looking for the beta point (at least dsMin meters below
-        beta degres)
+        beta degrees)
 
     Returns
     -------
@@ -955,10 +955,10 @@ def prepareAngleProfile(beta, avaProfile, raiseWarning=True):
     angle: 1D numpy array
         profile angle
     tmp: 1D numpy array
-        index array of point in profile with slope bellow the given beta angle
-        and bellow the splitPoint
+        index array of point in profile with slope below the given beta angle
+        and below the splitPoint
     ds: 1D numpy array
-        distance between points discribed in tmp
+        distance between points described in tmp
     """
 
     s = avaProfile["s"]
@@ -976,7 +976,7 @@ def prepareAngleProfile(beta, avaProfile, raiseWarning=True):
     dz[0] = dz[1]
     angle = np.rad2deg(np.arctan2(dz, ds))
     # get all values where Angle < beta but >0
-    # get index of first occurance and go one back to get previous value
+    # get index of first occurrence and go one back to get previous value
     # (i.e. last value above beta)
     # tmp = x[(angle < beta) & (angle > 0.0) & (x > 450)]
     tmp = np.where((angle <= beta) & (s > sSplit))
@@ -1019,7 +1019,7 @@ def isCounterClockWise(path):
 
 def getCellsAlongLine(header, lineDict, addBuffer=True):
     """Find all raster cells crossed by the line
-    line has to be entierly contained on the raster extend. If addBuffer is True, add neighbour cells to the result
+    line has to be entirely contained on the raster extend. If addBuffer is True, add neighbour cells to the result
     based on https://stackoverflow.com/a/35808540/15887086
 
     Parameters
@@ -1034,7 +1034,7 @@ def getCellsAlongLine(header, lineDict, addBuffer=True):
     -------
     lineDict: dict
         line dictionary updated with the "cellsCrossed" 1D array (boolean array of 0 and 1 if the cell is crossed by the
-        line or in its neigborhood)
+        line or in its neighborhood)
     """
     ncols = header["ncols"]
     nrows = header["nrows"]
@@ -1105,11 +1105,11 @@ def getNeighborCells(indX, indY, ncols, nrows, cellsArray):
     nrows: int
         number of rows in the raster
     cellsArray: 1D int array
-        boolean array of 0 and 1 if the cell is crossed by the line or in its neigborhood
+        boolean array of 0 and 1 if the cell is crossed by the line or in its neighborhood
     Returns
     -------
     cellsArray: 1D int array
-        updated boolean array of 0 and 1 if the cell is crossed by the line or in its neigborhood
+        updated boolean array of 0 and 1 if the cell is crossed by the line or in its neighborhood
     """
     indXList = []
     indYList = []
@@ -1326,7 +1326,7 @@ def polygon2Raster(demHeader, Line, radius, th=""):
     radius : float
         include all cells which center is in the polygon or close enough
     th: float
-        thickness value ot the line feature
+        thickness value of the line feature
 
     Returns
     -------
@@ -1503,11 +1503,11 @@ def checkOverlap(toCheckRaster, refRaster, nameToCheck, nameRef, crop=False):
     nameRef: str
         name of reference raster
     crop : boolean
-        if True, remove overlaping part and send a warning
+        if True, remove overlapping part and send a warning
     Returns
     -------
     toCheckRaster: 2D numpy array
-        if crop is True, return toCheckRaster without the overlaping part and send a
+        if crop is True, return toCheckRaster without the overlapping part and send a
         warning if needed
         if crop is False, return error if Rasters overlap otherwise return toCheckRaster
     """
@@ -1566,7 +1566,7 @@ def cartToSpherical(X, Y, Z):
 
 
 def rotateRaster(rasterDict, theta, deg=True):
-    """rotate clockwise a raster arround (0, 0) with theta angle
+    """rotate clockwise a raster around (0, 0) with theta angle
 
     Parameters
     -----------
@@ -1839,7 +1839,7 @@ def getNormalMesh(dem, num=4):
     Nx = np.ones((n, m))
     Ny = np.ones((n, m))
     Nz = np.ones((n, m))
-    # first and last row, first and last column are inacurate
+    # first and last row, first and last column are inaccurate
     if num == 4:
         # filling the inside of the matrix
         # normal calculation with 4 triangles

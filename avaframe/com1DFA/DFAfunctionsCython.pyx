@@ -261,7 +261,7 @@ def computeForceC(cfg, particles, fields, dem, int frictType, int resistanceType
       # this is needed to compute the pressure gradient
       # save the norm of the gEff, because we know in which direction it goes (minus the normal vector)
       if curvAccInGradient == 1:
-        # use gravity plus curvature (if the effAccNorm > 0, material is detatched, then gEff = 0)
+        # use gravity plus curvature (if the effAccNorm > 0, material is detached, then gEff = 0)
         if(effAccNorm <= 0.0):
           gEff[k] = -effAccNorm
         else:
@@ -284,8 +284,8 @@ def computeForceC(cfg, particles, fields, dem, int frictType, int resistanceType
       # this is important because uMag is first used to compute tau
       uMag = DFAtlsC.norm(ux, uy, uz)
       if(-effAccNorm < 0.0):
-          # if fluid detatched
-          # log.info('fluid detatched for particle %s, effAccNorm %.16g' % (k, effAccNorm))
+          # if fluid detached
+          # log.info('fluid detached for particle %s, effAccNorm %.16g' % (k, effAccNorm))
           tau = 0.0
       else:
           # bottom normal stress sigmaB
@@ -638,7 +638,7 @@ cdef (double, double, double) addArtificialViscosity(double m, double h, double 
   subgridMixingFactor : float
       viscosity coefficient
   Lx0: int
-      colomn of the nearest lower left cell
+      column of the nearest lower left cell
   Ly0: int
       row of the nearest lower left cell
   w: float[4]
@@ -864,7 +864,7 @@ def updatePositionC(cfg, particles, dem, force, fields, int typeStop=0):
       nRemove = nRemove + 1
       continue  # this particle will be removed, skip what is below and directly go to the next particle
 
-    # procede to time integration
+    # proceed to time integration
     # operator splitting
     # estimate new velocity due to driving force
     uxNew = ux + ForceDriveX * dt / m
@@ -934,13 +934,13 @@ def updatePositionC(cfg, particles, dem, force, fields, int typeStop=0):
       LyNew0 = 0
       wNew = [0, 0, 0, 0]
       nRemove = nRemove + 1
-      continue  # this particle will be removed, skip the what is bellow and directly go to the next particle
+      continue  # this particle will be removed, skip what is below and directly go to the next particle
     elif outOfDEM[iCellNew]:
       # if the particle is on the DEM but in a noData area,
       # memorize it and remove it at the next update
       keepParticle[k] = 0
       nRemove = nRemove + 1
-      continue  # this particle will be removed, skipp to the next particle
+      continue  # this particle will be removed, skip to the next particle
 
     # get cell and weights at old position
     Lx0, Ly0, iCell, w[0], w[1], w[2], w[3] = DFAtlsC.getCellAndWeights(x, y, ncols, nrows, csz, interpOption)
@@ -985,13 +985,13 @@ def updatePositionC(cfg, particles, dem, force, fields, int typeStop=0):
           LyNew0 = 0
           wNew = [0, 0, 0, 0]
           nRemove = nRemove + 1
-          continue  # this particle will be removed, skipp to the next particle
+          continue  # this particle will be removed, skip to the next particle
         elif outOfDEM[iCellNew]:
           # if the particle is on the DEM but in a noData area,
           # memorize it and remove it at the next update
           keepParticle[k] = 0
           nRemove = nRemove + 1
-          continue  # this particle will be removed, skipp to the next particle
+          continue  # this particle will be removed, skip to the next particle
         # reduce velocity normal to footline for energy loss due to flowing over dam
         # dEm>0 means the snow thickness exceeds the dam height???
         # reduce velocity normal to footline for energy loss due to flowing over dam
@@ -1035,7 +1035,7 @@ def updatePositionC(cfg, particles, dem, force, fields, int typeStop=0):
       sCorNewArray[k] = sCor
       mNewArray[k] = m
     else:
-      # idfixed = 0 particles belong to the actual releae area
+      # idfixed = 0 particles belong to the actual release area
       xNewArray[k] = xNew
       yNewArray[k] = yNew
       zNewArray[k] = zNew
@@ -1190,7 +1190,7 @@ cpdef (double, double, double, double) account4FrictionForce(double ux, double u
   cdef double dtStop = 0.0
 
   if explicitFriction == 1:
-    # explicite method
+    # explicit method
     uMagNew = DFAtlsC.norm(ux, uy, uz)
     # will friction force stop the particle
     if uMagNew<dt*forceFrict/m:
@@ -1211,7 +1211,7 @@ cpdef (double, double, double, double) account4FrictionForce(double ux, double u
       uzNew = uz - zDir * forceFrict * dt / m
       dtStop = dt
   elif explicitFriction == 0:
-    # implicite method
+    # implicit method
     uxNew = ux / (1.0 + dt * forceFrict / m)
     uyNew = uy / (1.0 + dt * forceFrict / m)
     uzNew = uz / (1.0 + dt * forceFrict / m)
@@ -1349,7 +1349,7 @@ def updateFieldsC(cfg, particles, dem, fields):
   for l in range(len(mStoppedArray)):
     xStop = xStoppedArray[l]
     yStop = yStoppedArray[l]
-    mStop = - mStoppedArray[l]  # Stopped mass is negativ for the flow
+    mStop = - mStoppedArray[l]  # Stopped mass is negative for the flow
 
     Lx0, Ly0, iCell, w[0], w[1], w[2], w[3] = DFAtlsC.getCellAndWeights(xStop, yStop, ncols, nrows, csz, interpOption)
     # for the travel angle we simply do a nearest interpolation
@@ -1369,8 +1369,8 @@ def updateFieldsC(cfg, particles, dem, fields):
       DMDet[j, i] = DMDet[j, i] + MassDetBilinear[j, i]
 
       if m > 0:
-        # TODO: here we devide by the area of the vertex, would it not make
-        # more sense to devide by the area of the cell in the previous loop?
+        # TODO: here we divide by the area of the vertex, would it not make
+        # more sense to divide by the area of the cell in the previous loop?
         FTBilinear[j, i] = m / (areaRaster[j, i] * rho)
         VXBilinear[j, i] = MomBilinearX[j, i]/m
         VYBilinear[j, i] = MomBilinearY[j, i]/m
@@ -2094,7 +2094,7 @@ def computeGradC(cfg, particles, headerNeighbourGrid, headerNormalGrid, double[:
                 g1 = nx/(nz)
                 g2 = ny/(nz)
 
-    # check if we are on the bottom ot top row!!!
+    # check if we are on the bottom or top row!!!
     lInd = -1
     rInd = 2
     if indy == 0:
@@ -2138,7 +2138,7 @@ def computeGradC(cfg, particles, headerNeighbourGrid, headerNormalGrid, double[:
 #----------------------------SPHOPTION = 2--------------------------------------
                 # Compute the gradient in the cartesian coord system with reprojecion on the surface
                 # and dz != 0 and g3 are used
-                # It is here also possible to add the artificial viscosity comming from the Ata theory
+                # It is here also possible to add the artificial viscosity coming from the Ata theory
                 elif SPHoption == 2:
                     # like option 1 but with dz!=0
                     # get norm of r = xk - xl
@@ -2178,7 +2178,7 @@ def computeGradC(cfg, particles, headerNeighbourGrid, headerNormalGrid, double[:
                   # get coordinates in local coord system
                   r1 = DFAtlsC.scalProd(dx, dy, dz, ux, uy, uz)
                   r2 = DFAtlsC.scalProd(dx, dy, dz, uxOrtho, uyOrtho, uzOrtho)
-                  # impse r3=0 even if the particle is not exactly on the tengent plane
+                  # impose r3=0 even if the particle is not exactly on the tangent plane
                   # get norm of r = xk - xl
                   r = DFAtlsC.norm(r1, r2, 0)
                   if r < minRKern * rKernel:
@@ -2223,7 +2223,7 @@ def computeGradC(cfg, particles, headerNeighbourGrid, headerNormalGrid, double[:
   return GHX, GHY, GHZ
 
 def computeIniMovement(cfg, particles, dem, dT, fields):
-  """ add artifical viscosity effect on velocity
+  """ add artificial viscosity effect on velocity
 
       Parameters
       ------------

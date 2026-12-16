@@ -342,7 +342,7 @@ def initializeInputs(avalancheDir, cleanRemeshedRasters, module=com1DFA):
 
     # first fetch info on already existing simulations in Outputs
     # if need to reproduce exactly the hash - need to be strings with exactly the same number of digits!!
-    # searchCfgFiles=True enables to search for preformed sims if run has been interrupted
+    # searchCfgFiles=True enables to search for performed sims if run has been interrupted
     simDFExisting, simNameExisting = cfgUtils.readConfigurationInfoFromDone(
         avalancheDir,
         specDir="",

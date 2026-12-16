@@ -63,7 +63,7 @@ def getIniPosition(cfg, particles, dem, fields, inputSimLines, relThField):
         particles, force = DFAfunC.computeForceSPHC(cfg['GENERAL'], particles, force, dem,
             cfg['GENERAL'].getint('sphOptionIni'), gradient=0)
 
-        # update position as a result of SPH force and artifical viscosity
+        # update position as a result of SPH force and artificial viscosity
         particles = DFAfunC.updatePositionC(cfg['GENERAL'], particles, dem, force, fields, typeStop=1)
 
         particlesList.append(particles.copy())

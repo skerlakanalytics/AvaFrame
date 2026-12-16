@@ -34,7 +34,7 @@ def initiateLogger(targetDir, logName="runLog", modelInfo=""):
     logName : str
         filename of log file; optional; defaults to runLog.log
     modelInfo: str
-        if not emtpy add info on modelInfo to log
+        if not empty add info on modelInfo to log
 
     Returns
     -------
