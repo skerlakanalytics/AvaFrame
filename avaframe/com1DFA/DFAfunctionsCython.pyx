@@ -1362,8 +1362,10 @@ def updateFieldsC(cfg, particles, dem, fields):
       mwi = mStop * w[i]
       MassStopBilinear[indy, indx] = MassStopBilinear[indy, indx] + mwi
 
-  for i in range(ncols):
-    for j in range(nrows):
+  # rows outer, columns inner: the rasters are C-contiguous (row-major), so this
+  # walks memory in order; each cell is independent, the result is the same
+  for j in range(nrows):
+    for i in range(ncols):
       m = MassBilinear[j, i]
 
       DMDet[j, i] = DMDet[j, i] + MassDetBilinear[j, i]
