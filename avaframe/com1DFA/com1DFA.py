@@ -2209,8 +2209,11 @@ def DFAIterate(cfg, particles, fields, dem, inputSimLines, outDir, cuSimName, si
     massTotal = [particles["mTot"]]
     pfvTimeMax = [np.nanmax(fields["FV"])]
 
-    # setup a result fields info data frame to save max values of fields and avalanche front
-    resultsDF = setupresultsDF(resTypes, cfg["VISUALISATION"].getboolean("createRangeTimeDiagram"))
+    # max values of the result fields (and the avalanche front) per time step; collected in a
+    # dict and turned into a data frame once after the time loop, as appending a data frame
+    # row in every time step costs about a millisecond per step
+    resultsColumns = getResultsColumns(resTypes, cfg["VISUALISATION"].getboolean("createRangeTimeDiagram"))
+    maxValuesPerTimeStep = {0.0: [0.0] * len(resultsColumns)}
     if cfg["VISUALISATION"].getboolean("outputHydrograph"):
         outHydDF, outHydIdx, NzNormed = debF.setupOutHydrographDF(cfgGen, dem)
 
@@ -2313,7 +2316,7 @@ def DFAIterate(cfg, particles, fields, dem, inputSimLines, outDir, cuSimName, si
             rangeValue = mtiInfo["rangeList"][-1]
         else:
             rangeValue = ""
-        resultsDF = addMaxValuesToDF(resultsDF, fields, t, resTypes, rangeValue=rangeValue)
+        maxValuesPerTimeStep[t] = getMaxValues(fields, resTypes, rangeValue=rangeValue)
         if cfg["VISUALISATION"].getboolean("outputHydrograph"):
             outHydDF = debF.collectOutputHydrograph(outHydDF, outHydIdx, NzNormed, fields, t)
 
@@ -2401,6 +2404,8 @@ def DFAIterate(cfg, particles, fields, dem, inputSimLines, outDir, cuSimName, si
         tCPUtimeLoop = time.time() - startTime
         tCPU["timeLoop"] = tCPU["timeLoop"] + tCPUtimeLoop
     tCPU["nIter"] = nIter
+    resultsDF = pd.DataFrame.from_dict(maxValuesPerTimeStep, orient="index", columns=resultsColumns)
+    resultsDF.index.name = "timeStep"
 
     tCPU["simTimestamp"] = datetime.now().strftime("%Y%m%d_%Hh%Mm%Ss")
     log.info("Ending computation at time t = %f s", t - dt)
@@ -2559,9 +2564,8 @@ def DFAIterate(cfg, particles, fields, dem, inputSimLines, outDir, cuSimName, si
     return Tsave, infoDict, contourDictXY
 
 
-def setupresultsDF(resTypes, cfgRangeTime):
-    """setup result fields max values dataframe for initial time step
-    for all resTypes used and optional for avalanche front
+def getResultsColumns(resTypes, cfgRangeTime):
+    """column names of the result fields max values data frame
 
     Parameters
     -----------
@@ -2572,33 +2576,22 @@ def setupresultsDF(resTypes, cfgRangeTime):
 
     Returns
     --------
-    resultsDF: dataframe
-        data frame with on line for iniital time step and max and mean values of fields
+    resultsColumns: list
+        "max" + result type for all resTypes except particles, and rangeList if cfgRangeTime
     """
-    # TODO catch empty resTypes
-    resDict = {"timeStep": [0.0]}
-    for resT in resTypes:
-        if resT != "particles":
-            resDict["max" + resT] = [0.0]
+    resultsColumns = ["max" + resT for resT in resTypes if resT != "particles"]
     if cfgRangeTime:
-        resDict["rangeList"] = [0.0]
-    resultsDF = pd.DataFrame.from_dict(resDict)
-    resultsDF = resultsDF.set_index("timeStep")
-
-    return resultsDF
+        resultsColumns.append("rangeList")
+    return resultsColumns
 
 
-def addMaxValuesToDF(resultsDF, fields, timeStep, resTypes, rangeValue=""):
-    """add max values of peakFields to dataframe and optionally rangeValue
+def getMaxValues(fields, resTypes, rangeValue=""):
+    """max values of the result fields and optionally the rangeValue, for one time step
 
     Parameters
     -----------
     fields: dict
         dict with all result type fields
-    resultsDF: dataframe
-        data frame with on line for each time step and max and mean values of fields
-    timeStep: float
-        computation time step
     resTypes: list
         list of all resultTypes
     rangeValue: float
@@ -2606,21 +2599,13 @@ def addMaxValuesToDF(resultsDF, fields, timeStep, resTypes, rangeValue=""):
 
     Returns
     --------
-    resultsDF: data frame
-        updated data frame
+    maxValues: list
+        max of each result field (in the order of resTypes, without particles), then rangeValue
     """
-
-    newLine = []
-    for resT in resTypes:
-        if resT != "particles":
-            newLine.append(np.nanmax(fields[resT]))
-
+    maxValues = [np.nanmax(fields[resT]) for resT in resTypes if resT != "particles"]
     if rangeValue != "":
-        newLine.append(rangeValue)
-
-    resultsDF.loc[timeStep] = newLine
-
-    return resultsDF
+        maxValues.append(rangeValue)
+    return maxValues
 
 
 def updateSavingTimeStep(dtSave, cfg, t):
