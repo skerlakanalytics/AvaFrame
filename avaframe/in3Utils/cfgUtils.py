@@ -1229,3 +1229,66 @@ def cfgToRcf(cfg, fileName):
                 key = key.strip()
                 f.write(f"{key:<40}{value}\n")
             f.write("#\n")
+
+
+class CachedConfigSection:
+    """Read-only view of one configparser section that converts each option only once
+
+    configparser resolves interpolation and converts the string on every read. The
+    com1DFA time loop reads the same options about a hundred times per time step,
+    which costs about half a millisecond per step. This view returns the same values
+    as the section, cached per option and arguments; writing raises a TypeError, so
+    a value can never go stale. Everything else (name, keys, ...) is the section's.
+
+    Parameters
+    ----------
+    section: configparser.SectionProxy
+        the section to read, e.g. cfg["GENERAL"]
+    """
+
+    def __init__(self, section):
+        self._section = section
+        self._cache = {}
+
+    def _read(self, method, option, args, kwargs):
+        key = (method, option, args, tuple(sorted(kwargs.items())))
+        try:
+            return self._cache[key]
+        except KeyError:
+            value = getattr(self._section, method)(option, *args, **kwargs)
+            self._cache[key] = value
+            return value
+
+    def get(self, option, *args, **kwargs):
+        return self._read("get", option, args, kwargs)
+
+    def getfloat(self, option, *args, **kwargs):
+        return self._read("getfloat", option, args, kwargs)
+
+    def getint(self, option, *args, **kwargs):
+        return self._read("getint", option, args, kwargs)
+
+    def getboolean(self, option, *args, **kwargs):
+        return self._read("getboolean", option, args, kwargs)
+
+    def __getitem__(self, option):
+        return self._read("__getitem__", option, (), {})
+
+    def __contains__(self, option):
+        return option in self._section
+
+    def __iter__(self):
+        return iter(self._section)
+
+    def __len__(self):
+        return len(self._section)
+
+    def __setitem__(self, option, value):
+        raise TypeError("CachedConfigSection is read-only, write to the configparser section instead")
+
+    def __delitem__(self, option):
+        raise TypeError("CachedConfigSection is read-only, write to the configparser section instead")
+
+    def __getattr__(self, name):
+        return getattr(self._section, name)
+

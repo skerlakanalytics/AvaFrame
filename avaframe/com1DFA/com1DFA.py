@@ -2287,6 +2287,9 @@ def DFAIterate(cfg, particles, fields, dem, inputSimLines, outDir, cuSimName, si
     particles["dt"] = dt
     t = t + dt
 
+    # the time step reads the same options in every step: convert each one only once
+    cfgGenCached = cfgUtils.CachedConfigSection(cfgGen)
+
     # Start time step computation
     while t <= tEnd * (1.0 + 1.0e-13) and particles["iterate"]:
         startTime = time.time()
@@ -2298,7 +2301,7 @@ def DFAIterate(cfg, particles, fields, dem, inputSimLines, outDir, cuSimName, si
             )
         # Perform computations
         particles, fields, zPartArray0, tCPU, dem = computeEulerTimeStep(
-            cfgGen,
+            cfgGenCached,
             particles,
             fields,
             zPartArray0,
