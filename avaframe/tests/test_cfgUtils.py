@@ -1336,3 +1336,31 @@ def test_parseSimName_layer_onlyNoResType():
     assert result["layer"] == "L1"
     assert result["resType"] is None
     assert result["timeStep"] is None
+
+def test_CachedConfigSection():
+    """the cached view returns the same values as the configparser section and is read-only"""
+    cfg = configparser.ConfigParser()
+    cfg["GENERAL"] = {"rho": "200.", "nPart": "12", "flag": "True", "name": "abc", "ref": "%(name)s_x"}
+    section = cfg["GENERAL"]
+    cached = cfgUtils.CachedConfigSection(section)
+
+    for option in ["rho", "nPart"]:
+        assert cached.getfloat(option) == section.getfloat(option)
+    assert cached.getint("nPart") == section.getint("nPart") == 12
+    assert cached.getboolean("flag") is section.getboolean("flag") is True
+    assert cached["ref"] == section["ref"] == "abc_x"
+    assert cached.get("name") == section.get("name")
+    # missing options behave like the section: None, fallback or KeyError
+    assert cached.getfloat("missing") is section.getfloat("missing") is None
+    assert cached.getfloat("missing", fallback=1.5) == 1.5
+    with pytest.raises(KeyError):
+        cached["missing"]
+    # a second read returns the cached value, also for a different read method
+    assert cached.getfloat("rho") == 200.0
+    assert cached["rho"] == "200."
+    # membership, iteration and attributes come from the section
+    assert "rho" in cached and "missing" not in cached
+    assert list(cached) == list(section)
+    assert cached.name == "GENERAL"
+    with pytest.raises(TypeError):
+        cached["rho"] = "300."
