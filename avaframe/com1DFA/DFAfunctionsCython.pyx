@@ -1278,25 +1278,39 @@ def updateFieldsC(cfg, particles, dem, fields):
   cdef double[:, :] PTA = fields['pta']
   cdef double[:, :] PKE = fields['pke']
   cdef double[:, :] DMDet = fields['dmDet']
-  # initialize outputs
-  cdef double[:, :] MassBilinear = np.zeros((nrows, ncols))
-  cdef double[:, :] MassDetBilinear = np.zeros((nrows, ncols))
-  cdef double[:, :] MassStopBilinear = np.zeros((nrows, ncols))
+  # initialize outputs; the fields handed back are allocated as numpy arrays and returned
+  # as such, so they own their data without a copy (test_updateFieldsC_returns_owned_arrays)
+  MassBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] MassBilinear = MassBilinearArray
+  MassDetBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] MassDetBilinear = MassDetBilinearArray
+  MassStopBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] MassStopBilinear = MassStopBilinearArray
   cdef double[:, :] MassEntBilinear = np.zeros((nrows, ncols))
-  cdef double[:, :] VBilinear = np.zeros((nrows, ncols))
-  cdef double[:, :] PBilinear = np.zeros((nrows, ncols))
-  cdef double[:, :] FTBilinear = np.zeros((nrows, ncols))
+  VBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] VBilinear = VBilinearArray
+  PBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] PBilinear = PBilinearArray
+  FTBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] FTBilinear = FTBilinearArray
   cdef double[:, :] MomBilinearX = np.zeros((nrows, ncols))
   cdef double[:, :] MomBilinearY = np.zeros((nrows, ncols))
   cdef double[:, :] MomBilinearZ = np.zeros((nrows, ncols))
-  cdef double[:, :] VXBilinear = np.zeros((nrows, ncols))
-  cdef double[:, :] VYBilinear = np.zeros((nrows, ncols))
-  cdef double[:, :] VZBilinear = np.zeros((nrows, ncols))
+  VXBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] VXBilinear = VXBilinearArray
+  VYBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] VYBilinear = VYBilinearArray
+  VZBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] VZBilinear = VZBilinearArray
   cdef double[:, :] kineticEnergy = np.zeros((nrows, ncols))
-  cdef double[:, :] travelAngleField = np.zeros((nrows, ncols))
-  cdef double[:, :] FTDetBilinear = np.zeros((nrows, ncols))
-  cdef double[:, :] FTStopBilinear = np.zeros((nrows, ncols))
-  cdef double[:, :] FTEntBilinear = np.zeros((nrows, ncols))
+  travelAngleFieldArray = np.zeros((nrows, ncols))
+  cdef double[:, :] travelAngleField = travelAngleFieldArray
+  FTDetBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] FTDetBilinear = FTDetBilinearArray
+  FTStopBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] FTStopBilinear = FTStopBilinearArray
+  FTEntBilinearArray = np.zeros((nrows, ncols))
+  cdef double[:, :] FTEntBilinear = FTEntBilinearArray
   # declare intermediate step variables
   cdef double[:] hBB = np.zeros((nPart))
   cdef double m, dmDet, demEnt, h, x, y, z, s, ux, uy, uz, nx, ny, nz, hbb, hLim, areaPart, trajectoryAngle
@@ -1402,26 +1416,26 @@ def updateFieldsC(cfg, particles, dem, fields):
       FTStopBilinear[j, i] = - MassStopBilinear[j, i] / (areaRaster[j, i] * rho)  # / m * FTBilinear[j, i] 
       FTEntBilinear[j, i] = - MassEntBilinear[j, i] / (areaRaster[j, i] * rhoEnt)
 
-  fields['FM'] = np.asarray(MassBilinear).copy()
-  fields['FV'] = np.asarray(VBilinear).copy()
-  fields['Vx'] = np.asarray(VXBilinear).copy()
-  fields['Vy'] = np.asarray(VYBilinear).copy()
-  fields['Vz'] = np.asarray(VZBilinear).copy()
-  fields['FT'] = np.asarray(FTBilinear).copy()
+  fields['FM'] = MassBilinearArray
+  fields['FV'] = VBilinearArray
+  fields['Vx'] = VXBilinearArray
+  fields['Vy'] = VYBilinearArray
+  fields['Vz'] = VZBilinearArray
+  fields['FT'] = FTBilinearArray
   fields['pfv'] = np.asarray(PFV).copy()
   fields['pft'] = np.asarray(PFT).copy()
   fields['dmDet'] = np.asarray(DMDet).copy()
-  fields['FTStop'] = np.asarray(FTStopBilinear).copy()
-  fields['FTDet'] = np.asarray(FTDetBilinear).copy()
-  fields['FTEnt'] = np.asarray(FTEntBilinear).copy()
-  fields['mStop'] = np.asarray(MassStopBilinear).copy()
-  fields['mDet'] = np.asarray(MassDetBilinear).copy()
+  fields['FTStop'] = FTStopBilinearArray
+  fields['FTDet'] = FTDetBilinearArray
+  fields['FTEnt'] = FTEntBilinearArray
+  fields['mStop'] = MassStopBilinearArray
+  fields['mDet'] = MassDetBilinearArray
 
   if computeP:
     fields['ppr'] = np.asarray(PP).copy()
-    fields['P'] = np.asarray(PBilinear).copy()
+    fields['P'] = PBilinearArray
   if computeTA:
-    fields['TA'] = np.asarray(travelAngleField).copy()
+    fields['TA'] = travelAngleFieldArray
     fields['pta'] = np.asarray(PTA).copy()
   if computeKE:
     fields['pke'] = np.asarray(PKE).copy()
