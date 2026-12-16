@@ -3989,3 +3989,47 @@ def test_prepareVarSimDict_com8Forest(tmp_path):
     assert cfgSim["INPUT"]["resistanceScenario"] == "RES/forest.tif"
     assert inputSimFiles["entResInfo"]["bhdRemeshed"] == "No"
     assert inputSimFiles["entResInfo"]["resRemeshed"] == "No"
+
+
+def test_initializeParticlesEmptyRelease():
+    """a release that covers no cell centre raises a clear error instead of dividing by zero"""
+
+    cfg = configparser.ConfigParser()
+    cfg["GENERAL"] = {
+        "rho": "200.",
+        "gravAcc": "9.81",
+        "massPerParticleDeterminationMethod": "MPPDH",
+        "deltaTh": "0.25",
+        "seed": "12345",
+        "initPartDistType": "uniform",
+        "thresholdPointInPoly": "0.001",
+        "cpIce": "2050.",
+        "TIni": "-10.",
+        "avalancheDir": "data/avaTest",
+        "interpOption": "2",
+        "sphKernelRadius": "1",
+    }
+    demHeader = {"cellsize": 1, "ncols": 12, "nrows": 12, "xllcenter": 0.0, "yllcenter": 0.0}
+    dem = {
+        "header": demHeader,
+        "rasterData": np.ones((12, 12)),
+        "areaRaster": np.ones((12, 12)),
+        "headerNeighbourGrid": copy.deepcopy(demHeader),
+        "originalHeader": copy.deepcopy(demHeader),
+    }
+    # a polygon between cell centres: no cell is part of the release
+    releaseLine = {
+        "x": np.asarray([6.2, 6.4, 6.4, 6.2, 6.2]),
+        "y": np.asarray([6.2, 6.2, 6.4, 6.4, 6.2]),
+        "Start": np.asarray([0]),
+        "Length": np.asarray([5]),
+        "Name": ["smallRelease"],
+        "thickness": [1.0],
+        "rasterData": np.zeros((12, 12)),
+        "type": "Release",
+        "initializedFrom": "shapefile",
+        "header": copy.deepcopy(demHeader),
+    }
+
+    with pytest.raises(ValueError, match="No particles initialized for release"):
+        com1DFA.initializeParticles(cfg["GENERAL"], releaseLine, dem)

@@ -1665,6 +1665,17 @@ def initializeParticles(cfg, releaseLine, dem, inputSimLines="", logName="", rel
         )
         log.info("Particles that lie outside of release polygon removed")
 
+    # without particles the simulation cannot run: the particles per cell, nPPK and the mass
+    # per particle below would be divisions by zero
+    if particles["nPart"] == 0:
+        message = (
+            "No particles initialized for release %s: the release area covers no cell centre "
+            "of the DEM, or all particles lie outside the release polygon "
+            "(thresholdPointInPoly = %s)" % (releaseLine["Name"], cfg["thresholdPointInPoly"])
+        )
+        log.error(message)
+        raise ValueError(message)
+
     # add a particles ID:
     # integer ranging from 0 to nPart in the initialisation.
     # Everytime that a new particle is created, it gets a new ID that is > nID
