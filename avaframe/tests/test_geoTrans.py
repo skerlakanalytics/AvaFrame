@@ -1299,3 +1299,53 @@ def test_getNormalMesh(capfd):
             atol=atol,
         )
         assert TestNZ
+
+
+def test_polygon2RasterSmallPolygon():
+    """a polygon between cell centres is rasterised to the nearest cell"""
+
+    demHeader = {"cellsize": 1, "ncols": 10, "nrows": 10, "xllcenter": 0, "yllcenter": 0}
+    # a 0.2 x 0.2 square around (3.3, 5.8): no cell centre lies within it
+    Line = {
+        "x": np.asarray([3.2, 3.4, 3.4, 3.2, 3.2]),
+        "y": np.asarray([5.7, 5.7, 5.9, 5.9, 5.7]),
+        "Name": "smallRelease",
+    }
+
+    Mask = geoTrans.polygon2Raster(demHeader, Line, 0.0001, th=1.5)
+
+    maskTest = np.zeros((10, 10))
+    maskTest[6, 3] = 1.5
+    assert np.array_equal(maskTest, Mask)
+
+    # a polygon outside the grid still yields an empty raster
+    LineOutside = {"x": Line["x"] + 20.0, "y": Line["y"], "Name": "outside"}
+    assert not geoTrans.polygon2Raster(demHeader, LineOutside, 0.0001).any()
+
+
+def test_checkParticlesInReleaseSmallPolygon():
+    """particles of a polygon smaller than the particle spacing are kept"""
+
+    releaseLine = {
+        "Name": ["smallRelease"],
+        "Start": np.asarray([0.0]),
+        "Length": np.asarray([5]),
+        "type": "Release",
+        "x": np.asarray([3.2, 3.4, 3.4, 3.2, 3.2]),
+        "y": np.asarray([5.7, 5.7, 5.9, 5.9, 5.7]),
+        "header": {"xllcenter": 0.0, "yllcenter": 0.0, "cellsize": 1.0, "nrows": 10, "ncols": 10},
+    }
+    # four particles in cell (row 6, column 3), the cell nearest to the polygon, and two in
+    # the neighbouring cell (row 6, column 4); none of them lies within the polygon
+    particles = {
+        "x": np.asarray([2.7, 3.45, 2.7, 3.45, 3.7, 4.2]),
+        "y": np.asarray([5.6, 5.6, 6.2, 6.2, 5.8, 5.8]),
+        "nPart": 6,
+        "m": np.asarray([1.0, 1.0, 1.0, 1.0, 1.0, 1.0]),
+    }
+
+    particles = geoTrans.checkParticlesInRelease(particles, releaseLine, 0.001)
+
+    assert particles["nPart"] == 4
+    assert np.array_equal(particles["x"], np.asarray([2.7, 3.45, 2.7, 3.45]))
+    assert particles["mTot"] == 4.0

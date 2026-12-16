@@ -1363,6 +1363,17 @@ def polygon2Raster(demHeader, Line, radius, th=""):
     Y = Y.flatten()
     points = np.stack((X, Y), axis=-1)
     mask = path.contains_points(points, radius=r)
+    if not mask.any():
+        # a polygon smaller than a cell can lie between cell centres and cover none of them;
+        # use the cell whose centre is nearest to the polygon instead of dropping the feature
+        column = int(np.round(np.mean(xCoord)))
+        row = int(np.round(np.mean(yCoord)))
+        if 0 <= column < ncols and 0 <= row < nrows:
+            mask[row * ncols + column] = True
+            log.warning(
+                "Polygon %s covers no cell centre, using the nearest cell (row %d, column %d)"
+                % (Line.get("Name", ""), row, column)
+            )
     Mask = mask.reshape((nrows, ncols)).astype(int)
     # thickness field is provided, then return array with ones
     if th != "":
@@ -1393,6 +1404,23 @@ def checkParticlesInRelease(particles, line, radius):
         particles dictionary where particles outside of the polygon have been removed
     """
     Mask = getParticlesInPolygon(particles, line, radius)
+    if not Mask.any():
+        # the polygon is smaller than the particle spacing, so no particle lies within it:
+        # keep the particles of the cell nearest to the polygon, as polygon2Raster does
+        header = line["header"]
+        csz = header["cellsize"]
+        isClosed = line["x"][0] == line["x"][-1] and line["y"][0] == line["y"][-1]
+        xPolygon = line["x"][:-1] if isClosed else line["x"]
+        yPolygon = line["y"][:-1] if isClosed else line["y"]
+        column = np.round((np.mean(xPolygon) - header["xllcenter"]) / csz)
+        row = np.round((np.mean(yPolygon) - header["yllcenter"]) / csz)
+        inColumn = np.round(particles["x"] / csz) == column
+        inRow = np.round(particles["y"] / csz) == row
+        Mask = np.logical_and(inColumn, inRow)
+        log.warning(
+            "No particle lies within release polygon %s, keeping the %d particles of the nearest cell"
+            % (line["Name"], np.sum(Mask))
+        )
     # also remove particles with negative mass
     mask = np.where(particles["m"] <= 0, False, True)
     Mask = np.logical_and(Mask, mask)
