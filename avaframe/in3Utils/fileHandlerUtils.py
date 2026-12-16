@@ -120,7 +120,7 @@ def extractParameterInfo(avaDir, simName, reportD):
     parameterDict : dict
         dictionary listing name of parameter and value; release mass, final time step and current mast
     reportD: dict
-        upated report dictionary with info on simulation
+        updated report dictionary with info on simulation
     """
     # Initialise parameter dictionary
     parameterDict = {}
@@ -777,7 +777,7 @@ def makeSimFromResDF(avaDir, comModule, inputDir="", simName=""):
         if colName not in resTypeListOne:
             resTypeListOne.append(colName)
 
-    # add a hash for each line of the DF and use as index - required for identifcation
+    # add a hash for each line of the DF and use as index - required for identification
     hash = pd.util.hash_pandas_object(dataDF)
     # reset the index using the dataframe hash
     dataDF = dataDF.set_index(hash)

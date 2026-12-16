@@ -1246,7 +1246,7 @@ def getTimeDepRelCsv(timeDepRelCsv):
         timeDepRelValues["x"] = timeDepRelDF["x"].to_numpy(dtype=np.float64)
     if "y" in timeDepRelDF.columns:
         timeDepRelValues["y"] = timeDepRelDF["y"].to_numpy(dtype=np.float64)
-    # check if some criterias are satisfied in the csv file
+    # check if some criteria are satisfied in the csv file
     checkTimeDepRelease(timeDepRelValues, timeDepRelCsv)
     return timeDepRelValues, timeDepRelDF
 
@@ -1254,7 +1254,7 @@ def getTimeDepRelCsv(timeDepRelCsv):
 def timeDepRelCoordsToRaster(timeDepRelValues, index, demHeader, parameter="thickness"):
     """Create a one-cell release raster at the csv file location for one timestep.
 
-    The x and y coordintates are map coordinates of the DEM cell centres.  Coordinates
+    The x and y coordinates are map coordinates of the DEM cell centres.  Coordinates
     between centres are assigned to their nearest raster cell.
 
     Parameters

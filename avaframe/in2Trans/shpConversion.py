@@ -427,14 +427,14 @@ def removeFeature(featureIn, nFeature2Remove):
     Parameters
     ----------
     featureIn: dict
-        shape file dicionary (structure produced by SHP2Array, readLine or readPoint)
+        shape file dictionary (structure produced by SHP2Array, readLine or readPoint)
     nFeature2Remove: int
         index of feature to remove from featureIn
 
     Returns
     -------
     featureOut : dict
-        shape file dicionary without feature nFeature2Remove
+        shape file dictionary without feature nFeature2Remove
     """
     StartRel = featureIn["Start"]
     LengthRel = featureIn["Length"]
@@ -464,14 +464,14 @@ def extractFeature(featureIn, nFeature2Extract):
     Parameters
     ----------
     featureIn: dict
-        shape file dicionary (structure produced by SHP2Array, readLine or readPoint)
+        shape file dictionary (structure produced by SHP2Array, readLine or readPoint)
     nFeature2Extract: int
         index of feature to extract from featureIn
 
     Returns
     -------
     featureOut : dict
-        shape file dicionary with feature nFeature2Extract
+        shape file dictionary with feature nFeature2Extract
     """
     NameRel = featureIn["Name"]
     StartRel = featureIn["Start"]

@@ -84,7 +84,7 @@ def getVariationDict(avaDir, fullCfg, modDict):
                         log.info("%s: %s (default value was: %s)" % (key, locValue, defValue))
                     except KeyError:
                         log.warning(
-                            "Parameter %s: has a variation, seems to be added, is it acutally used? Ignored for now "
+                            "Parameter %s: has a variation, seems to be added, is it actually used? Ignored for now "
                             % key
                         )
 
@@ -710,7 +710,7 @@ def setVariationForAllFeatures(cfg, key, thType, varType, variationFactor):
     for count, id in enumerate(idList):
         thNameId = thType + id
 
-        # set thickness value per feature and fetch value for updating percent/range varation
+        # set thickness value per feature and fetch value for updating percent/range variation
         if varType == "Percent":
             # set thickness value in in file for the feature with id Id
             cfg["GENERAL"][thNameId] = str(float(thicknessList[count]) * variationFactor)
@@ -741,7 +741,7 @@ def setVariationForAllFeatures(cfg, key, thType, varType, variationFactor):
 
 def setPercentVariation(cfg, variationFactor, thNameId):
     """determine thickness value if set from percentVariation and set from shp file and update
-    percentVariation value that is used for exactely this sim
+    percentVariation value that is used for exactly this sim
 
     this is required for reproducing this sim when using its configuration file - so that in the
     percentVariation parameter it is only one value e.g. +50$1 so +50% in 1 step
@@ -763,9 +763,9 @@ def setPercentVariation(cfg, variationFactor, thNameId):
         percentVariation parameter value for this sim to be added in cfg file
     """
 
-    # set percentVaration parameter to actual variation in percent$steps
+    # set percentVariation parameter to actual variation in percent$steps
     if variationFactor == 1.0:
-        # if variation is 0% set percentVaration = ''
+        # if variation is 0% set percentVariation = ''
         variationIni = ""
     elif variationFactor < 1:
         variationIni = "-" + str((1.0 - variationFactor) * 100) + "$1"
@@ -777,7 +777,7 @@ def setPercentVariation(cfg, variationFactor, thNameId):
 
 def setRangeVariation(cfg, variationFactor, thNameId):
     """determine thickness value if set from rangeVariation and set from shp file and update
-    rangeVariation value that is used for exactely this sim
+    rangeVariation value that is used for exactly this sim
 
     this is required for reproducing this sim when using its configuration file - so that in the
     rangeVariation parameter it is only one value e.g. +0.5$1 so +0.5m in 1 step
@@ -799,9 +799,9 @@ def setRangeVariation(cfg, variationFactor, thNameId):
         rangeVariation parameter value for this sim to be added in cfg file
     """
 
-    # set rangeVaration parameter to actual variation in range$steps
+    # set rangeVariation parameter to actual variation in range$steps
     if variationFactor == 0.0:
-        # if variation is 0 set RangeVaration = ''
+        # if variation is 0 set rangeVariation = ''
         variationIni = ""
     else:
         variationIni = str(variationFactor) + "$1"
@@ -811,7 +811,7 @@ def setRangeVariation(cfg, variationFactor, thNameId):
 
 def setRangeFromCiVariation(cfg, variationFactor, thValue, ciValue):
     """determine thickness value if set from rangeFromCiVariation and set from shp file and update
-    rangeFromCiVariation value that is used for exactely this sim
+    rangeFromCiVariation value that is used for exactly this sim
 
     this is required for reproducing this sim when using its configuration file - so that in the
     rangeFromCiVariation parameter it is only one value e.g. ci95$4$1 so -ci95m
@@ -1068,7 +1068,7 @@ def checkExtentAndCellSize(cfg, inputFile, dem, fileType, nanInsideDEMCheck=True
         # check if no data values only where DEM also has no data values
         # if remeshed - potentially nans at edges, if inputField has a different origin/extent
         # for example if extent of DEM is larger -> nans in this region in remeshed input file
-        # first maks nans values of DEM as there, also inputField is allowed to have nans
+        # first mask nan values of DEM as there, also inputField is allowed to have nans
         nanDEMMasked = np.where(np.isnan(dem["rasterData"]), -9999, inputField["rasterData"])
         # search for indices where nans come from remeshing use difference in extent prior to remeshing
         # if diff is negative on Left side DEM is smaller
@@ -1212,7 +1212,7 @@ def createSimDict(avalancheDir, module, cfgInitial, inputSimFiles, simNameExisti
     Returns
     --------
     simDict: dict
-        dicionary with info on simHash, releaseScenario, release area file path,
+        dictionary with info on simHash, releaseScenario, release area file path,
         simType and contains full configuration configparser object for simulation run
     """
 

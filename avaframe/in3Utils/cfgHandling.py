@@ -148,7 +148,7 @@ def filterSims(avalancheDir, parametersDict, specDir="", simDF="", modName='com1
 
 
 def removeSimsNotMatching(simDF, key, value):
-    """remove simulations from simDF that do not match filtering critera
+    """remove simulations from simDF that do not match filtering criteria
 
     Parameters
     -----------
@@ -357,7 +357,7 @@ def filterCom1DFAThicknessValues(key, value, simDF):
     # loop over simDF and set identifier if filter criteria are matched
     for simHash, simDFrow in simDF.iterrows():
         if simDFrow[thFlag] == "True":
-            # inititialise thickness ids and thickness parameter names if thickness read from shp
+            # initialise thickness ids and thickness parameter names if thickness read from shp
             thIdList = str(simDFrow[thId]).split("|")
             thNames = [(key + id) for id in thIdList]
             allThNames = allThNames + thNames
@@ -434,7 +434,7 @@ def applyCfgOverride(cfgToOverride, cfgWithOverrideParameters, module, addModVal
         configuration of module of interest
     cfgWithOverrideParameters: configparser object
         full configuration settings containing a section modName_override with parameter values
-        that should be overriden in the cfgToOverride
+        that should be overridden in the cfgToOverride
     module
         module of the cfgToOverride configuration
         OR pathlib path to module

@@ -169,11 +169,11 @@ def placeParticles(hCell, aCell, indx, indy, csz, massPerPart, nPPK, rng, cfg, r
         xPart = csz * (rng.random(n) - 0.5 + indx)
         yPart = csz * (rng.random(n) - 0.5 + indy)
     elif initPartDistType == "semirandom" or initPartDistType == "uniform":
-        # place particles equaly distributed
+        # place particles equally distributed
         xPart = csz * (-0.5 + indx) + x
         yPart = csz * (-0.5 + indy) + y
         if initPartDistType == "semirandom":
-            # place particles equaly distributed with a small variation
+            # place particles equally distributed with a small variation
             xPart = xPart + (rng.random(n) - 0.5) * d
             yPart = yPart + (rng.random(n) - 0.5) * d
     elif initPartDistType == "triangular":
@@ -223,7 +223,7 @@ def removePart(particles, mask, nRemove, reasonString="", snowSlide=0):
     nPart = particles["nPart"]
     if snowSlide == 1:
         # if snowSlide is activated, we need to remove the particles as well as the bonds accordingly
-        # we do this first befor nPart changes
+        # we do this first before nPart changes
         nBondRemove = DFAfunC.countRemovedBonds(particles, mask, nRemove)
         particles = DFAfunC.removedBonds(particles, mask, nRemove, nBondRemove)
     for key in particles:
@@ -281,7 +281,7 @@ def addParticles(particles, nAdd, ind, mNew, xNew, yNew, zNew):
             particles[key][ind] = particles[key][ind] * massRatio
     # log.info('Spliting particle %s in %s' % (ind, nAdd))
     for key in particles:
-        # update splitted particle mass
+        # update split particle mass
         # first update the old particle
         particles["m"][ind] = mNew
         particles["x"][ind] = xNew[0]
@@ -459,7 +459,7 @@ def mergePartArea(particles, cfg, dem):
             rMerge, neighbourInd = getClosestNeighbour(
                 xPart, yPart, zPart, ind, sphKernelRadius, keepParticle
             )
-            # only merge a particle if it is closer thant the kernel radius
+            # only merge a particle if it is closer than the kernel radius
             if rMerge < sphKernelRadius:
                 # remove neighbourInd from tooSmall if possible
                 keepParticle[neighbourInd] = False
@@ -476,7 +476,7 @@ def mergePartArea(particles, cfg, dem):
                     if key in particles:
                         particles[key][ind] = particles[key][ind] + particles[key][neighbourInd]
                 particles["m"][ind] = mNew
-                # ToDo: mabe also update h
+                # ToDo: maybe also update h
 
     particles = removePart(particles, keepParticle, nRemoved, reasonString="")  # 'because of colocation')
     return particles
@@ -540,7 +540,7 @@ def mergeParticleDict(particles1, particles2):
     """
     particles = {}
     nPart1 = particles1["nPart"]
-    # loop on the keys from particles1 dicionary
+    # loop on the keys from particles1 dictionary
     for key in particles1:
         # deal with specific cases
         # nPart: just sum them up
@@ -611,11 +611,11 @@ def getSplitPartPosition(cfg, particles, aPart, Nx, Ny, Nz, csz, nSplit, ind):
     Returns
     -------
     xNew : numpy array
-        x components of the splitted particles
+        x components of the split particles
     yNew : numpy array
-        y components of the splitted particles
+        y components of the split particles
     zNew : numpy array
-        z components of the splitted particles
+        z components of the split particles
     """
     rng = np.random.default_rng(int(cfg["seed"]))
     x = particles["x"]
@@ -656,11 +656,11 @@ def getSplitPartPositionSimple(particles, rho, distSplitPart, ind):
     Returns
     -------
     xNew : numpy array
-        x components of the splitted particles
+        x components of the split particles
     yNew : numpy array
-        y components of the splitted particles
+        y components of the split particles
     zNew : numpy array
-        z components of the splitted particles
+        z components of the split particles
     """
     mPart = particles["m"][ind]
     hPart = particles["h"][ind]
@@ -733,14 +733,14 @@ def getTangenVectors(nx, ny, nz, ux, uy, uz):
         e1y = np.array([0])
         e1z = -nx / nz
         e1x, e1y, e1z = DFAtls.normalize(e1x, e1y, e1z)
-    # compute the othe tengent vector
+    # compute the other tangent vector
     e2x, e2y, e2z = DFAtls.crossProd(nx, ny, nz, e1x, e1y, e1z)
     e2x, e2y, e2z = DFAtls.normalize(e2x, e2y, e2z)
     return e1x, e1y, e1z, e2x, e2y, e2z
 
 
 def findParticles2Track(particles, center, radius):
-    """Find particles within a circle arround a given point
+    """Find particles within a circle around a given point
 
     Parameters
     ----------
@@ -829,7 +829,7 @@ def getTrackedParticlesProperties(particlesList, nPartTracked, properties):
         'x' and 'y'. trackedPartProp['x'] will be a 2D numpy array, each line
         corresponds to the 'x' time series of a tracked particle)
     """
-    # buid time series for desired properties of tracked particles
+    # build time series for desired properties of tracked particles
     nTimeSteps = len(particlesList)
     trackedPartProp = {}
     trackedPartProp["t"] = np.zeros(nTimeSteps)
@@ -860,7 +860,7 @@ def getTrackedParticlesProperties(particlesList, nPartTracked, properties):
 
 
 def readPartFromPickle(inDir, simName="", flagAvaDir=False, comModule="com1DFA"):
-    """Read pickles within a directory and return List of dicionaries read from pickle
+    """Read pickles within a directory and return List of dictionaries read from pickle
 
     Parameters
     -----------

@@ -83,11 +83,11 @@ def pointsToRasterC(double[:] xArray, double[:] yArray, double[:] zArray, Z0, do
       f21 = z*dx*(1-dy)
       ic = Lx1 + ncol * Ly0
       zRaster[ic] = zRaster[ic] + f21
-      # uper left
+      # upper left
       f12 = z*(1-dx)*dy
       ic = Lx0 + ncol * Ly1
       zRaster[ic] = zRaster[ic] + f12
-      # and uper right
+      # and upper right
       f22 = z*dx*dy
       ic = Lx1 + ncol * Ly1
       zRaster[ic] = zRaster[ic] + f22
@@ -287,9 +287,9 @@ cpdef (double, double, double, double) getWeights(double x, double y, int iCell,
   w[0] = (1-dx)*(1-dy)
   # lower right
   w[1] = dx*(1-dy)
-  # uper left
+  # upper left
   w[2] = (1-dx)*dy
-  # and uper right
+  # and upper right
   w[3] = dx*dy
 
   return w[0], w[1], w[2], w[3]
@@ -322,7 +322,7 @@ cpdef (int, int, int, double, double, double, double) getCellAndWeights(double x
   Returns
   -------
     Lx0: int
-      colomn of the nearest lower left cell
+      column of the nearest lower left cell
     Ly0: int
       row of the nearest lower left cell
     w: float[4]
@@ -423,7 +423,7 @@ cpdef (double, double, int, int, int, double, double, double, double) normalProj
     iCell: int
         index of the nearest lower left cell
     Lx0: int
-        colomn of the nearest lower left cell
+        column of the nearest lower left cell
     Ly0: int
         row of the nearest lower left cell
     w: float[4]
@@ -519,7 +519,7 @@ cpdef (double, double, int, int, int, double, double, double, double) samosProje
     iCell: int
         index of the nearest lower left cell
     Lx0: int
-        colomn of the nearest lower left cell
+        column of the nearest lower left cell
     Ly0: int
         row of the nearest lower left cell
     w: float[4]
@@ -632,7 +632,7 @@ cpdef (double, double, double, int, int, int, double, double, double, double) di
     iCell: int
         index of the nearest lower left cell
     Lx0: int
-        colomn of the nearest lower left cell
+        column of the nearest lower left cell
     Ly0: int
         row of the nearest lower left cell
     w: float[4]
@@ -743,7 +743,7 @@ cpdef double[:] projOnRaster(double[:] xArray, double[:] yArray, double[:, :] vA
 cpdef double getScalar(int Lx0, int Ly0, double w0, double w1, double w2, double w3, double[:, :] V):
   """ Interpolate scalar field from grid to single point location
 
-  Originaly created to get the normal vector at location (x,y) given the
+  Originally created to get the normal vector at location (x,y) given the
   normal vector field on the grid. Grid has its origin in (0,0).
   Can be used to interpolate any vector field.
   Interpolation using a bilinear interpolation
@@ -751,7 +751,7 @@ cpdef double getScalar(int Lx0, int Ly0, double w0, double w1, double w2, double
   Parameters
   ----------
     Lx0: int
-        colomn of the nearest lower left cell
+        column of the nearest lower left cell
     Ly0: int
         row of the nearest lower left cell
     w: float[4]
@@ -785,7 +785,7 @@ cpdef (double, double, double) getVector(
   Parameters
   ----------
       Lx0: int
-          colomn of the nearest lower left cell
+          column of the nearest lower left cell
       Ly0: int
           row of the nearest lower left cell
       w: float[4]

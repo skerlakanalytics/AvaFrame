@@ -484,7 +484,7 @@ def writeReleaseCsvFile(cfg, releaseData, modName="com1DFA"):
 
 
 def readCfgFile(avaDir, module="", fileName=""):
-    """Read configuration from ini file, if module is provided, module configuration is read from Ouputs,
+    """Read configuration from ini file, if module is provided, module configuration is read from Outputs,
     if fileName is provided configuration is read from fileName
 
     Parameters
@@ -808,7 +808,7 @@ def appendCgf2DF(simHash, simName, cfgObject, simDF):
     simName: str
         name of the simulation
     cfgObject: configParser
-        configuration coresponding to the simulation
+        configuration corresponding to the simulation
     simDF: pandas dataFrame
         configuration dataframe
 
@@ -1097,7 +1097,7 @@ def writeAllConfigurationInfo(avaDir, simDF, specDir="", csvName="allConfigurati
     simDF: pandas dataFrame
         daaframe of the configuration
     specDir: str
-        path to a directory where simulation configuration shal be saved - optional
+        path to a directory where simulation configuration shall be saved - optional
     csvName: str
         name of csv file in which to save to - optional
 
